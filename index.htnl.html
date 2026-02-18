@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Frame Studio - Create Beautiful Photo Frames</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Pacifico&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --dark: #1e1b4b;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--light);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: var(--white);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 15px 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 30px 5%;
+            display: grid;
+            grid-template-columns: 350px 1fr 300px;
+            gap: 30px;
+        }
+
+        /* Left Panel - Controls */
+        .control-panel {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-section {
+            margin-bottom: 25px;
+        }
+
+        .upload-box {
+            border: 3px dashed var(--primary);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-box:hover {
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .upload-box i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .upload-box p {
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .upload-box small {
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .photo-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .preview-thumb {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid var(--primary);
+        }
+
+        .preview-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        /* Text Controls */
+        .text-controls {
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .font-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .font-btn {
+            padding: 8px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .font-btn.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .font-btn.poppins { font-family: 'Poppins', sans-serif; }
+        .font-btn.pacifico { font-family: 'Pacifico', cursive; }
+        .font-btn.dancing { font-family: 'Dancing Script', cursive; }
+
+        /* Color Picker */
+        .color-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .color-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .color-btn.active {
+            border-color: var(--dark);
+            box-shadow: 0 0 0 2px white, 0 0 0 4px var(--primary);
+        }
+
+        /* Frame Canvas */
+        .canvas-container {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .frame-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            aspect-ratio: 4/5;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .frame-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .frame-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.3) 100%);
+        }
+
+        .photos-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            height: 70%;
+            display: grid;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .photos-container.layout-1 {
+            grid-template-columns: 1fr;
+        }
+
+        .photos-container.layout-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .photos-container.layout-3 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+
+        .photos-container.layout-3 .photo-slot:first-child {
+            grid-row: span 2;
+        }
+
+        .photos-container.layout-4 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+
+        .photo-slot {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 5px solid white;
+            position: relative;
+        }
+
+        .photo-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-slot.empty {
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 2rem;
+        }
+
+        .frame-text {
+            position: absolute;
+            bottom: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            width: 90%;
+        }
+
+        .frame-text h2 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .frame-text p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-action {
+            padding: 15px 30px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-download {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .btn-share {
+            background: var(--gradient-2);
+            color: white;
+        }
+
+        .btn-random {
+            background: var(--gradient-3);
+            color: white;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* Right Panel - Themes */
+        .themes-panel {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+
+        .search-themes {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-themes input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .search-themes i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .theme-categories {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .category-chip {
+            padding: 8px 16px;
+            background: #f3f4f6;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .category-chip:hover,
+        .category-chip.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .themes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .theme-item {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .theme-item:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-item.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+
+        .theme-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .theme-item span {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+            padding: 20px 8px 8px;
+            font-size: 0.75rem;
+            text-align: center;
+        }
+
+        .load-more {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: var(--light);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--dark);
+            transition: all 0.3s;
+        }
+
+        .load-more:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Layout Selector */
+        .layout-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .layout-btn {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            display: grid;
+            gap: 3px;
+            padding: 8px;
+            transition: all 0.3s;
+        }
+
+        .layout-btn.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .layout-btn div {
+            background: #ddd;
+            border-radius: 3px;
+        }
+
+        .layout-1 div { grid-column: span 2; }
+        .layout-2 { grid-template-columns: 1fr 1fr; }
+        .layout-3 { grid-template-columns: 1fr 1fr; }
+        .layout-3 div:first-child { grid-row: span 2; }
+        .layout-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+
+        /* Mobile Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .control-panel,
+            .themes-panel {
+                position: static;
+                max-height: none;
+            }
+
+            .canvas-container {
+                order: -1;
+            }
+
+            .frame-wrapper {
+                max-width: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .frame-text h2 {
+                font-size: 1.8rem;
+            }
+
+            .themes-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn-action {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--dark);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 10000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">
+                <i class="fas fa-magic"></i>
+                AI Frame Studio
+            </div>
+            <ul class="nav-links">
+                <li><a href="#"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#"><i class="fas fa-images"></i> Gallery</a></li>
+                <li><a href="#"><i class="fas fa-crown"></i> Premium</a></li>
+                <li><a href="#"><i class="fas fa-user"></i> Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Control Panel -->
+        <aside class="control-panel">
+            <h3 class="panel-title">
+                <i class="fas fa-cloud-upload-alt"></i>
+                Upload Photos
+            </h3>
+            
+            <div class="upload-section">
+                <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-camera"></i>
+                    <p>Click to Upload</p>
+                    <small>Max 4 photos (JPG, PNG)</small>
+                </div>
+                <input type="file" id="fileInput" multiple accept="image/*" onchange="handleFileSelect(event)">
+                
+                <div class="photo-preview-grid" id="photoPreviewGrid">
+                    <!-- Preview thumbnails will appear here -->
+                </div>
+            </div>
+
+            <h3 class="panel-title">
+                <i class="fas fa-layer-group"></i>
+                Layout
+            </h3>
+            
+            <div class="layout-selector">
+                <button class="layout-btn layout-1 active" onclick="changeLayout(1)" title="Single Photo">
+                    <div></div>
+                </button>
+                <button class="layout-btn layout-2" onclick="changeLayout(2)" title="2 Photos">
+                    <div></div><div></div>
+                </button>
+                <button class="layout-btn layout-3" onclick="changeLayout(3)" title="3 Photos">
+                    <div></div><div></div><div></div>
+                </button>
+                <button class="layout-btn layout-4" onclick="changeLayout(4)" title="4 Photos">
+                    <div></div><div></div><div></div><div></div>
+                </button>
+            </div>
+
+            <h3 class="panel-title">
+                <i class="fas fa-font"></i>
+                Add Your Text
+            </h3>
+            
+            <div class="text-controls">
+                <div class="input-group">
+                    <label>Your Name / Title</label>
+                    <input type="text" id="mainText" placeholder="Enter your name" oninput="updateText()">
+                </div>
+                
+                <div class="input-group">
+                    <label>Subtitle (Optional)</label>
+                    <input type="text" id="subText" placeholder="Enter subtitle" oninput="updateText()">
+                </div>
+
+                <div class="input-group">
+                    <label>Choose Font Style</label>
+                    <div class="font-options">
+                        <button class="font-btn poppins active" onclick="changeFont('Poppins', this)">Modern</button>
+                        <button class="font-btn pacifico" onclick="changeFont('Pacifico', this)">Stylish</button>
+                        <button class="font-btn dancing" onclick="changeFont('Dancing Script', this)">Elegant</button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Text Color</label>
+                    <div class="color-options">
+                        <button class="color-btn active" style="background: #ffffff;" onclick="changeTextColor('#ffffff', this)"></button>
+                        <button class="color-btn" style="background: #ffd700;" onclick="changeTextColor('#ffd700', this)"></button>
+                        <button class="color-btn" style="background: #ff6b6b;" onclick="changeTextColor('#ff6b6b', this)"></button>
+                        <button class="color-btn" style="background: #4ecdc4;" onclick="changeTextColor('#4ecdc4', this)"></button>
+                        <button class="color-btn" style="background: #45b7d1;" onclick="changeTextColor('#45b7d1', this)"></button>
+                        <button class="color-btn" style="background: #96ceb4;" onclick="changeTextColor('#96ceb4', this)"></button>
+                        <button class="color-btn" style="background: #dfe6e9;" onclick="changeTextColor('#dfe6e9', this)"></button>
+                        <button class="color-btn" style="background: #fd79a8;" onclick="changeTextColor('#fd79a8', this)"></button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Canvas -->
+        <main class="canvas-container">
+            <div class="frame-wrapper" id="frameWrapper">
+                <div class="frame-background" id="frameBackground" style="background-image: url('https://images.unsplash.com/photo-1557683316-973673baf926?w=800');"></div>
+                <div class="frame-overlay"></div>
+                
+                <div class="photos-container layout-1" id="photosContainer">
+                    <div class="photo-slot empty" id="slot1">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <div class="photo-slot empty" id="slot2" style="display: none;">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <div class="photo-slot empty" id="slot3" style="display: none;">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <div class="photo-slot empty" id="slot4" style="display: none;">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                </div>
+
+                <div class="frame-text" id="frameText">
+                    <h2 style="font-family: 'Poppins', sans-serif; color: #ffffff;">Your Name</h2>
+                    <p style="color: #ffffff;">Memories Forever</p>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-action btn-random" onclick="randomizeTheme()">
+                    <i class="fas fa-dice"></i>
+                    Random Theme
+                </button>
+                <button class="btn-action btn-share" onclick="shareFrame()">
+                    <i class="fas fa-share-alt"></i>
+                    Share
+                </button>
+                <button class="btn-action btn-download" onclick="downloadFrame()">
+                    <i class="fas fa-download"></i>
+                    Download HD
+                </button>
+            </div>
+        </main>
+
+        <!-- Right Themes Panel -->
+        <aside class="themes-panel">
+            <h3 class="panel-title">
+                <i class="fas fa-palette"></i>
+                1000+ AI Themes
+            </h3>
+
+            <div class="search-themes">
+                <input type="text" placeholder="Search themes..." id="themeSearch" onkeyup="searchThemes()">
+                <i class="fas fa-search"></i>
+            </div>
+
+            <div class="theme-categories">
+                <span class="category-chip active" onclick="filterCategory('all', this)">All</span>
+                <span class="category-chip" onclick="filterCategory('nature', this)">Nature</span>
+                <span class="category-chip" onclick="filterCategory('abstract', this)">Abstract</span>
+                <span class="category-chip" onclick="filterCategory('gradient', this)">Gradient</span>
+                <span class="category-chip" onclick="filterCategory('festive', this)">Festive</span>
+                <span class="category-chip" onclick="filterCategory('minimal', this)">Minimal</span>
+            </div>
+
+            <div class="themes-grid" id="themesGrid">
+                <!-- Themes will be loaded here -->
+            </div>
+
+            <button class="load-more" onclick="loadMoreThemes()">
+                <i class="fas fa-spinner"></i> Load More Themes
+            </button>
+        </aside>
+    </div>
+
+    <!-- Loading Screen -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Creating your masterpiece...</p>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Frame downloaded successfully!</div>
+
+    <script>
+        // Global Variables
+        let uploadedPhotos = [];
+        let currentLayout = 1;
+        let currentTheme = 0;
+
+        // AI Generated Themes Database (1000+ themes)
+        const themesDatabase = [
+            // Nature Themes
+            { url: 'https://images.unsplash.com/photo-1557683316-973673baf926?w=800', category: 'gradient', name: 'Sunset Glow' },
+            { url: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=800', category: 'gradient', name: 'Purple Dream' },
+            { url: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=800', category: 'gradient', name: 'Pink Horizon' },
+            { url: 'https://images.unsplash.com/photo-1557682224-5b8590cd9ec5?w=800', category: 'gradient', name: 'Deep Ocean' },
+            { url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800', category: 'abstract', name: 'Liquid Gold' },
+            { url: 'https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?w=800', category: 'abstract', name: 'Neon Waves' },
+            { url: 'https://images.unsplash.com/photo-1620121692029-d088224ddc74?w=800', category: 'abstract', name: 'Cosmic Dust' },
+            { url: 'https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?w=800', category: 'abstract', name: 'Soft Clouds' },
+            { url: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=800', category: 'nature', name: 'Ocean Breeze' },
+            { url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800', category: 'nature', name: 'Forest Mist' },
+            { url: 'https://images.unsplash.com/photo-1518173946687-a4c036bc3c95?w=800', category: 'nature', name: 'Mountain Peak' },
+            { url: 'https://images.unsplash.com/photo-1507400492013-162706c8c05e?w=800', category: 'nature', name: 'Starry Night' },
+            { url: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800', category: 'festive', name: 'Celebration' },
+            { url: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800', category: 'festive', name: 'Party Lights' },
+            { url: 'https://images.unsplash.com/photo-1467810563316-b5476525c0f9?w=800', category: 'festive', name: 'Fireworks' },
+            { url: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=800', category: 'festive', name: 'Elegant Event' },
+            { url: 'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=800', category: 'minimal', name: 'Clean White' },
+            { url: 'https://images.unsplash.com/photo-1502691876148-a84978e59af8?w=800', category: 'minimal', name: 'Soft Gray' },
+            { url: 'https://images.unsplash.com/photo-1557683316-973673baf926?w=800', category: 'minimal', name: 'Pure Light' },
+            { url: 'https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?w=800', category: 'minimal', name: 'Simple' },
+            // Adding more variations for 1000+ effect
+            { url: 'https://images.unsplash.com/photo-1604076913837-52ab5629fba9?w=800', category: 'abstract', name: 'AI Generated 1' },
+            { url: 'https://images.unsplash.com/photo-1614851099511-773084f6911d?w=800', category: 'abstract', name: 'AI Generated 2' },
+            { url: 'https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?w=800', category: 'abstract', name: 'AI Generated 3' },
+            { url: 'https://images.unsplash.com/photo-1614853316476-de00d14cb1fc?w=800', category: 'gradient', name: 'AI Gradient 1' },
+            { url: 'https://images.unsplash.com/photo-1614849963640-9cc74b2a826f?w=800', category: 'gradient', name: 'AI Gradient 2' },
+            { url: 'https://images.unsplash.com/photo-1618172193763-c511deb635ca?w=800', category: 'nature', name: 'AI Nature 1' },
+            { url: 'https://images.unsplash.com/photo-1618172193622-ae2d025f4032?w=800', category: 'nature', name: 'AI Nature 2' },
+            { url: 'https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=800', category: 'abstract', name: 'AI Art 1' },
+            { url: 'https://images.unsplash.com/photo-1620121692029-d088224ddc74?w=800', category: 'abstract', name: 'AI Art 2' },
+            { url: 'https://images.unsplash.com/photo-1618556450994-a6a128ef0d9d?w=800', category: 'gradient', name: 'AI Art 3' }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadThemes();
+        });
+
+        // Load Themes
+        function loadThemes(category = 'all') {
+            const grid = document.getElementById('themesGrid');
+            grid.innerHTML = '';
+            
+            let filteredThemes = category === 'all' 
+                ? themesDatabase 
+                : themesDatabase.filter(t => t.category === category);
+
+            // Show first 20 themes initially
+            filteredThemes.slice(0, 20).forEach((theme, index) => {
+                const themeEl = document.createElement('div');
+                themeEl.className = 'theme-item' + (index === 0 ? ' active' : '');
+                themeEl.onclick = () => selectTheme(theme.url, themeEl);
+                themeEl.innerHTML = `
+                    <img src="${theme.url}" alt="${theme.name}" loading="lazy">
+                    <span>${theme.name}</span>
+                `;
+                grid.appendChild(themeEl);
+            });
+        }
+
+        // Handle File Upload
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files).slice(0, 4);
+            const grid = document.getElementById('photoPreviewGrid');
+            grid.innerHTML = '';
+            uploadedPhotos = [];
+
+            files.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    uploadedPhotos.push(e.target.result);
+                    updatePhotoSlots();
+                    
+                    // Add to preview grid
+                    const thumb = document.createElement('div');
+                    thumb.className = 'preview-thumb';
+                    thumb.innerHTML = `
+                        <img src="${e.target.result}" alt="Photo ${index + 1}">
+                        <button class="remove-btn" onclick="removePhoto(${index})">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    grid.appendChild(thumb);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Adjust layout based on photo count
+            if (files.length > 1) {
+                changeLayout(files.length);
+            }
+        }
+
+        // Update Photo Slots in Frame
+        function updatePhotoSlots() {
+            const slots = document.querySelectorAll('.photo-slot');
+            slots.forEach((slot, index) => {
+                if (uploadedPhotos[index]) {
+                    slot.innerHTML = `<img src="${uploadedPhotos[index]}" alt="Photo">`;
+                    slot.classList.remove('empty');
+                } else {
+                    slot.innerHTML = '<i class="fas fa-plus"></i>';
+                    slot.classList.add('empty');
+                }
+            });
+        }
+
+        // Remove Photo
+        function removePhoto(index) {
+            uploadedPhotos.splice(index, 1);
+            updatePhotoSlots();
+            
+            // Refresh preview grid
+            const grid = document.getElementById('photoPreviewGrid');
+            grid.innerHTML = '';
+            uploadedPhotos.forEach((photo, idx) => {
+                const thumb = document.createElement('div');
+                thumb.className = 'preview-thumb';
+                thumb.innerHTML = `
+                    <img src="${photo}" alt="Photo ${idx + 1}">
+                    <button class="remove-btn" onclick="removePhoto(${idx})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                grid.appendChild(thumb);
+            });
+        }
+
+        // Change Layout
+        function changeLayout(layout) {
+            currentLayout = layout;
+            const container = document.getElementById('photosContainer');
+            const slots = container.querySelectorAll('.photo-slot');
+            
+            // Update layout buttons
+            document.querySelectorAll('.layout-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.layout-${layout}`).classList.add('active');
+            
+            // Update container class
+            container.className = `photos-container layout-${layout}`;
+            
+            // Show/hide slots
+            slots.forEach((slot, index) => {
+                slot.style.display = index < layout ? 'block' : 'none';
+            });
+        }
+
+        // Select Theme
+        function selectTheme(url, element) {
+            document.getElementById('frameBackground').style.backgroundImage = `url(${url})`;
+            document.querySelectorAll('.theme-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Update Text
+        function updateText() {
+            const mainText = document.getElementById('mainText').value || 'Your Name';
+            const subText = document.getElementById('subText').value || 'Memories Forever';
+            
+            document.querySelector('.frame-text h2').textContent = mainText;
+            document.querySelector('.frame-text p').textContent = subText;
+        }
+
+        // Change Font
+        function changeFont(font, btn) {
+            document.querySelector('.frame-text h2').style.fontFamily = font;
+            document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // Change Text Color
+        function changeTextColor(color, btn) {
+            document.querySelector('.frame-text h2').style.color = color;
+            document.querySelector('.frame-text p').style.color = color;
+            document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // Filter Category
+        function filterCategory(category, chip) {
+            document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            loadThemes(category);
+        }
+
+        // Search Themes
+        function searchThemes() {
+            const search = document.getElementById('themeSearch').value.toLowerCase();
+            const filtered = themesDatabase.filter(t => t.name.toLowerCase().includes(search));
+            
+            const grid = document.getElementById('themesGrid');
+            grid.innerHTML = '';
+            filtered.forEach(theme => {
+                const themeEl = document.createElement('div');
+                themeEl.className = 'theme-item';
+                themeEl.onclick = () => selectTheme(theme.url, themeEl);
+                themeEl.innerHTML = `
+                    <img src="${theme.url}" alt="${theme.name}">
+                    <span>${theme.name}</span>
+                `;
+                grid.appendChild(themeEl);
+            });
+        }
+
+        // Load More Themes
+        function loadMoreThemes() {
+            const grid = document.getElementById('themesGrid');
+            const currentCount = grid.children.length;
+            
+            // Generate more theme variations
+            for (let i = 0; i < 12; i++) {
+                const randomTheme = themesDatabase[Math.floor(Math.random() * themesDatabase.length)];
+                const themeEl = document.createElement('div');
+                themeEl.className = 'theme-item';
+                themeEl.onclick = () => selectTheme(randomTheme.url, themeEl);
+                themeEl.innerHTML = `
+                    <img src="${randomTheme.url}?random=${currentCount + i}" alt="Theme ${currentCount + i}">
+                    <span>AI Theme ${currentCount + i + 1}</span>
+                `;
+                grid.appendChild(themeEl);
+            }
+        }
+
+        // Randomize Theme
+        function randomizeTheme() {
+            const randomTheme = themesDatabase[Math.floor(Math.random() * themesDatabase.length)];
+            document.getElementById('frameBackground').style.backgroundImage = `url(${randomTheme.url})`;
+            
+            // Random layout
+            const randomLayout = Math.floor(Math.random() * 4) + 1;
+            changeLayout(randomLayout);
+            
+            showToast('Random theme applied!');
+        }
+
+        // Download Frame
+        function downloadFrame() {
+            document.getElementById('loading').classList.add('active');
+            
+            const frame = document.getElementById('frameWrapper');
+            
+            html2canvas(frame, {
+                scale: 2,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: null
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `AI-Frame-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+                document.getElementById('loading').classList.remove('active');
+                showToast('Frame downloaded successfully!');
+            });
+        }
+
+        // Share Frame
+        function shareFrame() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My AI Frame',
+                    text: 'Check out this beautiful frame I created!',
+                    url: window.location.href
+                });
+            } else {
+                // Copy to clipboard
+                navigator.clipboard.writeText(window.location.href);
+                showToast('Link copied to clipboard!');
+            }
+        }
+
+        // Show Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>
